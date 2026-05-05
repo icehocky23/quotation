@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>義順電業檢測-報價單系統</title>
+    <style>
+        :root { --yishun-blue: #1a3c61; }
+        body { font-family: -apple-system, "Microsoft JhengHei", sans-serif; padding: 10px; line-height: 1.4; color: #333; background-color: #f4f7f9; -webkit-text-size-adjust: 100%; }
+        .page { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid var(--yishun-blue); margin-bottom: 15px; padding-bottom: 10px; }
+        .company-name { font-size: 24px; font-weight: bold; color: var(--yishun-blue); margin: 0; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .info-item { font-size: 14px; }
+        .info-item input { width: 80%; border: none; border-bottom: 1px solid #ccc; padding: 2px; font-size: 14px; }
+        
+        .section-title { background: var(--yishun-blue); color: white; padding: 8px 12px; font-weight: bold; margin-top: 20px; border-radius: 4px; font-size: 16px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; table-layout: fixed; }
+        th, td { border: 1px solid #ccc; padding: 8px 4px; vertical-align: top; word-wrap: break-word; }
+        th { background: #f2f2f2; }
+        
+        .qty-input { width: 40px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; text-align: center; font-size: 16px; }
+        .calc-text { font-weight: bold; color: #d32f2f; }
+        
+        .total-area { margin-top: 20px; text-align: right; font-size: 16px; border-top: 2px solid #333; padding-top: 10px; }
+        .total-row { margin-bottom: 5px; }
+        
+        .sig-container { border: 2px dashed #999; background: #fff; margin-top: 10px; height: 200px; touch-action: none; position: relative; }
+        #sig-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+        
+        .bank-info { background: #f9f9f9; padding: 10px; border: 1px solid #ddd; margin-top: 15px; font-size: 13px; }
+        .note { font-size: 11px; color: #555; margin-top: 10px; padding-left: 15px; }
+        
+        .btn-group { text-align: center; margin-top: 30px; margin-bottom: 50px; }
+        .btn-print { background: var(--yishun-blue); color: white; padding: 15px 30px; border: none; border-radius: 30px; font-weight: bold; font-size: 18px; width: 90%; -webkit-appearance: none; }
+        .btn-clear { background: #666; color: white; padding: 5px 12px; border: none; border-radius: 4px; font-size: 12px; margin-top: 5px; -webkit-appearance: none; }
+
+        @media print { .btn-group, .btn-clear { display: none !important; } body { background: white; padding: 0; } .page { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="header">
+        <h1 class="company-name">義順電業檢測有限公司</h1>
+        <p style="margin:5px 0; font-size:14px;">報價單</p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">報價單日期：<input type="date" id="doc-date"></div><br>
+        <div class="info-item">客戶名稱：<input type="text"></div>
+    	<div class="info-item">客戶電話：<input type="text"></div><br>
+	<div class="info-item">客戶地址：<input type="text"></div>
+        <div class="info-item">承辦人：<input type="text" value="黃慶軒"></div>
+        <div class="info-item">承辦人電話：<input type="text" value="09xx-xxx-xxx"></div>
+    </div>
+
+    <div class="section-title">二、報價單</div>
+    <table>
+        <thead>
+            <tr>
+                <th width="35%">項目/儀器</th>
+                <th width="15%">數量</th>
+                <th width="15%">稅前單價</th>
+                <th width="20%">稅前總價</th>
+                <th width="15%">備註</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- 項目 1 -->
+            <tr>
+                <td>1. 漏水點檢測<br><small>高週波水分計、高階熱像儀、管道型試壓機、多種專業內視鏡、精密數位型壓力錶、UV手電筒</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q1"> 點</td>
+                <td><span id="p1">25,000</span></td>
+                <td>$<span id="t1" class="calc-text">0</span></td>
+                <td><small>同一戶3個漏水點，以上2萬/點</small></td>
+            </tr>
+            <!-- 項目 2 -->
+            <tr>
+                <td>2. 漏水點責任釐清<br><small>高週波水分計、高階熱像儀、管道型試壓機、多種專業內視鏡、精密數位型壓力錶、UV手電筒</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q2"> 點</td>
+                <td><span id="p2">25,000</span></td>
+                <td>$<span id="t2" class="calc-text">0</span></td>
+                <td><small>同一戶3個漏水點，以上2萬/點</small></td>
+            </tr>
+            <!-- 項目 3 -->
+            <tr>
+                <td>3. 漏水點原因定位<br><small>高週波水分計、高階熱像儀、管道型試壓機、多種專業內視鏡、可樂桶、聽診器</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q3"> 點</td>
+                <td>50,000</td>
+                <td>$<span id="t3" class="calc-text">0</span></td>
+                <td><small>50坪以上另議</small></td>
+            </tr>
+            <!-- 項目 4 -->
+            <tr>
+                <td>4. 管道間檢測<br><small>30米、50米管道專業內視鏡、7米擺頭內視鏡</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q4"> 次</td>
+                <td>30,000</td>
+                <td>$<span id="t4" class="calc-text">0</span></td>
+                <td><small>若無法判斷漏水點，將酌收儀器及工資費用15,000元<br>樓層限制10樓內</small></td>
+            </tr>
+           <!-- 項目 5 -->
+            <tr>
+                <td>5. 儀器出工費<br><small>高週波水分計、高階熱像儀、管道型試壓機、多種專業內視鏡、精密數位型壓力錶、UV手電筒</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q5"> 次</td>
+                <td>15,000</td>
+                <td>$<span id="t5" class="calc-text">0</span></td>
+                <td>-</td>
+            </tr>
+            <!-- 項目 6 -->
+            <tr>
+                <td>6. 檢測報告書<br><small>含儀器原理說明、檢測前後圖像比對及詳細文字說明</small></td>
+                <td><input type="number" class="qty-input" value="0" oninput="calculate()" id="q6"> 次</td>
+                <td>15,000</td>
+                <td>$<span id="t6" class="calc-text">0</span></td>
+                <td>檢測後10個工作日完成</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-area">
+        <div class="total-row">稅前合計：$<span id="subtotal">0</span></div>
+        <div class="total-row">稅金 (5%)：$<span id="tax">0</span></div>
+        <div class="total-row" style="font-size:20px; color:var(--yishun-blue);"><b>總價 (含稅)：$<span id="grandtotal">0</span></b></div>
+    </div>
+
+    <div class="section-title">三、匯款資訊</div>
+    <div class="bank-info">
+        中國信託銀行＿金城分行 (822)<br>
+        戶名 : 黃慶軒<br>
+	帳號：7945-4030-1591<br>
+        付款：50%訂金 / 50%尾款<br>
+    </div>
+
+    <div class="section-title">四、注意事項</div>
+    <ol class="note">
+        <li>完成檢測當下會清楚說明檢測結果，並於5個工作天內提供客戶檢測數據的紀錄，日後如需額外到場親自說明討論需酌收3000元（以小時計算）。  </li>
+        <li>如需正式檢測報告書需額外收費（報告書內含檢測儀器的使用原理說明、完整檢測數據的比對呈現及詳細文字說明）  </li>
+        <li>上開報價內容以實際現場檢測施工數量為主，如報價單上未標註之項目將另行報價。  </li>
+        <li>工程承攬以報價單為依據，恕不接受口頭之約定，本報價單經確認用印後，視同正式工程合約。  </li>
+        <li>本交易為附條件買賣，在付款未付清或票據未兌現前，買受人無條件同意交易標得物歸賣方所有權   </li>
+        <li>上開報價有效期限為30日。  </li>
+    </ol>
+
+    <div class="section-title">五、簽章確認</div>
+    <p style="font-size:13px; margin:10px 0;">上列內容確認無誤後，請簽章回傳：</p>
+    <div class="sig-container">
+        <canvas id="sig-canvas"></canvas>
+    </div>
+    <button class="btn-clear" onclick="clearSig()">清除簽名</button>
+
+    <div class="btn-group">
+        <button class="btn-print" onclick="window.print()">✅ 生成 PDF / 列印報價單</button>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        // 項目 1 & 2 的特別邏輯
+        const q1 = parseInt(document.getElementById('q1').value) || 0;
+        const p1 = q1 >= 3 ? 20000 : 25000;
+        document.getElementById('p1').innerText = p1.toLocaleString();
+        const t1 = q1 * p1;
+        document.getElementById('t1').innerText = t1.toLocaleString();
+
+        const q2 = parseInt(document.getElementById('q2').value) || 0;
+        const p2 = q2 >= 3 ? 20000 : 25000;
+        document.getElementById('p2').innerText = p2.toLocaleString();
+        const t2 = q2 * p2;
+        document.getElementById('t2').innerText = t2.toLocaleString();
+
+        // 項目 3 - 6
+        const t3 = (parseInt(document.getElementById('q3').value) || 0) * 50000;
+        const t4 = (parseInt(document.getElementById('q4').value) || 0) * 30000;
+        const t5 = (parseInt(document.getElementById('q5').value) || 0) * 15000;
+        const t6 = (parseInt(document.getElementById('q6').value) || 0) * 15000;
+
+        document.getElementById('t3').innerText = t3.toLocaleString();
+        document.getElementById('t4').innerText = t4.toLocaleString();
+        document.getElementById('t5').innerText = t5.toLocaleString();
+        document.getElementById('t6').innerText = t6.toLocaleString();
+
+        // 合計計算
+        const subtotal = t1 + t2 + t3 + t4 + t5 + t6;
+        const tax = Math.round(subtotal * 0.05);
+        const grandtotal = subtotal + tax;
+
+        document.getElementById('subtotal').innerText = subtotal.toLocaleString();
+        document.getElementById('tax').innerText = tax.toLocaleString();
+        document.getElementById('grandtotal').innerText = grandtotal.toLocaleString();
+    }
+
+    // 簽名板邏輯
+    const canvas = document.getElementById("sig-canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    function resizeCanvas() {
+        // 使用 getBoundingClientRect 確保抓到精確的螢幕佈局尺寸
+        const rect = canvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.scale(ratio, ratio);
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#000";
+    }
+
+    // 解決 iPhone 觸摸座標偏移與無法作畫的問題
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { 
+            x: clientX - rect.left, 
+            y: clientY - rect.top 
+        };
+    }
+
+    function start(e) {
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        if (e.cancelable) e.preventDefault();
+    }
+
+    function move(e) {
+        if (!drawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        if (e.cancelable) e.preventDefault();
+    }
+
+    function end() {
+        drawing = false;
+    }
+
+    // 事件監聽優化
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    canvas.addEventListener("touchend", end);
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+
+    // 頁面載入後延遲一下再初始化畫布，確保尺寸已確定
+    window.onload = () => {
+        setTimeout(resizeCanvas, 500); 
+        document.getElementById('doc-date').valueAsDate = new Date();
+    };
+
+    function clearSig() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+    }
+</script>
+</body>
+</html>
